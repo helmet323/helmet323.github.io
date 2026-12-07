@@ -1,0 +1,85 @@
+<!doctype html>
+<html>
+  <head>
+    <title>SYDE 572 - Assignment 5</title>
+    <link rel="stylesheet" href="../style.css" />
+    <script>
+      MathJax = {
+        tex: {
+          inlineMath: [
+            ["$", "$"],
+            ["\\(", "\\)"],
+          ],
+        },
+      };
+    </script>
+    <script
+      async
+      src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    ></script>
+  </head>
+
+  <body>
+    <main>
+      <a href="../index.html">&larr; Back to home page</a>
+
+      <h1>SYDE 572 - Assignment 5</h1>
+
+      <h2>Problem 1 - Value iteration in simple rl</h2>
+
+      <section>
+        <h3>(a) Screenshot of the gridworld</h3>
+        <img
+          src="media/value_iteration.png"
+          alt="Value Iteration Results"
+          style="width: 48%"
+        />
+      </section>
+
+      <section>
+        <h3>(b) Effect of gamma (4x4 grid, delta = 0.0001)</h3>
+
+        <div style="display: flex; gap: 1%; flex-wrap: wrap">
+          <img src="media/gamma_0.9.png" alt="gamma = 0.9" style="width: 24%" />
+          <img src="media/gamma_0.7.png" alt="gamma = 0.7" style="width: 24%" />
+          <img src="media/gamma_0.1.png" alt="gamma = 0.1" style="width: 24%" />
+          <img
+            src="media/gamma_0.001.png"
+            alt="gamma = 0.001"
+            style="width: 24%"
+          />
+        </div>
+
+        <h4>(i) Policy vs. gamma</h4>
+        <p>
+          For $\gamma = 0.9$ and $0.7$, the policy follows the same 6-step
+          shortest path from the start to the goal and avoids the lava. Values
+          decrease with distance from the goal (0.08 at the start for $\gamma =
+          0.9$). For $\gamma = 0.1$ and $0.001$, the goal reward is discounted
+          away: only cells next to the goal have informative values, while the
+          rest sit near the step cost ($-0.1$) and their arrows are essentially
+          arbitrary. The start arrow points into the boundary, so the agent
+          never reaches the goal.
+        </p>
+        <p>
+          So $\gamma$ controls how far ahead Value Iteration (VI) looks: with a
+          large $\gamma$ the goal influences the whole grid, and with a small
+          $\gamma$ only the cells next to it.
+        </p>
+
+        <h4>(ii) $\gamma = 1$</h4>
+        <img src="media/gamma_1.png" alt="gamma = 1" style="width: 48%" />
+        <p>
+          VI converged in 8 iterations, even though convergence is not
+          guaranteed for $\gamma \ge 1$. It converges here because the goal and
+          lava are terminal states, so the values stay bounded.
+        </p>
+        <p>
+          To prevent convergence, remove the goal and lava. Every step then adds
+          another $-0.1$, so the values keep decreasing forever and VI runs
+          until the iteration cap.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

@@ -25,9 +25,155 @@
 
       <h1>SYDE 572 - Assignment 4</h1>
 
-      <h2>Part 1</h2>
+      <h2>Part 1: Data Preparation</h2>
 
-      <section></section>
+      <section>
+        <p>
+          We load the documents and their corresponding sentiment labels from
+          the dataset. We then split the data into training (80%) and testing
+          (20%) sets. The training set is used to train the Naive Bayes
+          classifier, while the testing set is used to evaluate its performance
+          on unseen data.
+        </p>
+      </section>
+
+      <h2>Part 2: Naive Bayes Classifier</h2>
+
+      <section>
+        <p>
+          We use Naive Bayes to predict whether a review is positive or negative
+          based on the words it contains. The model learns which words are more
+          common in each sentiment class from the training data, then compares
+          the scores for both classes to make a prediction.
+        </p>
+
+        <p><strong>Example results:</strong></p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Input</th>
+              <th>Negative Score</th>
+              <th>Positive Score</th>
+              <th>Prediction</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>great</code></td>
+              <td>0.000528</td>
+              <td>0.001321</td>
+              <td>Positive</td>
+            </tr>
+            <tr>
+              <td><code>bad</code></td>
+              <td>0.000455</td>
+              <td>0.000172</td>
+              <td>Negative</td>
+            </tr>
+            <tr>
+              <td><code>great camera</code></td>
+              <td>0.000000936</td>
+              <td>0.000002377</td>
+              <td>Positive</td>
+            </tr>
+            <tr>
+              <td><code>bad sound</code></td>
+              <td>0.000000177</td>
+              <td>0.000000064</td>
+              <td>Negative</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p>
+          The results show that our model predicts positive sentiment for
+          <code>great</code> and negative sentiment for <code>bad</code>. For
+          documents with multiple words, it combines the word probabilities to
+          calculate a score for each class.
+        </p>
+
+        <p>
+          We also tested <code>top-quality</code> alongside <code>great</code>.
+          Our model ignores words that are not in the training vocabulary, so
+          <code>top-quality</code> does not affect the scores or prediction.
+          This allows the classifier to handle unfamiliar words without changing
+          its results for the words it recognizes.
+        </p>
+      </section>
+
+      <h2>Part 3: Model Evaluation</h2>
+
+      <section>
+        <p>
+          We evaluate our classifier on the testing set, which contains
+          documents that were not used during training. We compare the predicted
+          sentiment labels with the actual labels to calculate accuracy.
+        </p>
+
+        <p>
+          Our model achieved an accuracy of <strong>81.54%</strong>, meaning it
+          correctly classified approximately 82 out of every 100 reviews in the
+          testing set. This suggests that our Naive Bayes classifier can
+          identify sentiment reasonably well on unseen documents.
+        </p>
+      </section>
+
+      <h2>Part 4: Error Analysis</h2>
+
+      <section>
+        <p>
+          We examine misclassified reviews to understand where our model
+          struggles. Since Naive Bayes relies on word frequencies, it can
+          sometimes predict the wrong sentiment when individual words do not
+          reflect the overall opinion of the reviewer.
+        </p>
+
+        <h3>Example 1: Negative Review Classified as Positive</h3>
+
+        <p>
+          This review expresses disappointment with a camera. The reviewer
+          criticizes its manual and compares it unfavorably with an older,
+          cheaper camera.
+        </p>
+
+        <p>
+          Our model predicted the review as positive because it treats words
+          like “best” and “better” as positive signals without considering their
+          context. For example, “at best, it was written for 8 year olds”
+          criticizes the manual, while “the older, cheaper, 5mp v570 is the
+          better choice” recommends a different camera. The model misses these
+          negative meanings. Meanwhile, words like “sadly” and “disappointment”,
+          which more directly express the reviewer's dissatisfaction, appear
+          only a few times in the long review.
+        </p>
+
+        <h3>Example 2: Positive Review Classified as Negative</h3>
+
+        <p>
+          The reviewer discusses an antivirus product, highlighting both its
+          strengths and weaknesses. Despite some complaints, they are satisfied
+          with its performance and conclude that it is “the ideal combo for me”.
+        </p>
+
+        <p>
+          The classifier predicted negative because words like “very annoying”,
+          “failed”, and “subpar” are commonly associated with negative reviews.
+          However, some of these complaints refer to a separate product, and the
+          model counts them as negative signals too. The reviewer also praises
+          the antivirus as “the fastest virus scan I've seen”. Since the model
+          focuses on individual words rather than the overall message, it fails
+          to recognize that the positive aspects outweigh the complaints.
+        </p>
+
+        <h3>Conclusion</h3>
+
+        <p>
+          These examples show that our model can recognize sentiment-related
+          words, but it does not fully understand context, comparisons, or the
+          overall meaning of a review.
+        </p>
+      </section>
     </main>
   </body>
 </html>
