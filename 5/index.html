@@ -52,32 +52,330 @@
 
         <h4>(i) Policy vs. gamma</h4>
         <p>
-          For $\gamma = 0.9$ and $0.7$, the policy follows the same 6-step
-          shortest path from the start to the goal and avoids the lava. Values
-          decrease with distance from the goal (0.08 at the start for $\gamma =
-          0.9$). For $\gamma = 0.1$ and $0.001$, the goal reward is discounted
-          away: only cells next to the goal have informative values, while the
-          rest sit near the step cost ($-0.1$) and their arrows are essentially
-          arbitrary. The start arrow points into the boundary, so the agent
-          never reaches the goal.
-        </p>
-        <p>
-          So $\gamma$ controls how far ahead Value Iteration (VI) looks: with a
-          large $\gamma$ the goal influences the whole grid, and with a small
-          $\gamma$ only the cells next to it.
+          For $\gamma = 0.9$ and $0.7$, the policy follows the same shortest
+          path, with the values decreasing as the space is further from the
+          goal. For $\gamma = 0.1$ and $0.001$, the goal reward is greatly
+          discounted, making only cells next to the goal have informative
+          values, while the rest of the cells have values close to the step cost
+          of -0.1. The start arrow also points into the boundary, so the agent
+          never reaches the goal. Thus, with a large $\gamma$, the goal
+          influences the whole grid, and with a small $\gamma$, only the cells
+          next to it.
         </p>
 
         <h4>(ii) $\gamma = 1$</h4>
         <img src="media/gamma_1.png" alt="gamma = 1" style="width: 48%" />
         <p>
-          VI converged in 8 iterations, even though convergence is not
-          guaranteed for $\gamma \ge 1$. It converges here because the goal and
-          lava are terminal states, so the values stay bounded.
+          VI converged in 8 iterations. It converges here because the goal and
+          lava are terminal states, so the values stay bounded. To prevent
+          convergence, remove the goal and lava. Every step then adds another
+          $-0.1$, so the values keep decreasing forever and VI runs until the
+          iteration cap.
+        </p>
+      </section>
+
+      <section>
+        <h3>(c) Effect of delta (4x4 grid, gamma = 0.95)</h3>
+        <table>
+          <tr>
+            <th>$\delta$</th>
+            <th>Iterations</th>
+          </tr>
+          <tr>
+            <td>1</td>
+            <td>1</td>
+          </tr>
+          <tr>
+            <td>0.1</td>
+            <td>4</td>
+          </tr>
+          <tr>
+            <td>0.01</td>
+            <td>6</td>
+          </tr>
+          <tr>
+            <td>0.001</td>
+            <td>7</td>
+          </tr>
+          <tr>
+            <td>0.0001</td>
+            <td>8</td>
+          </tr>
+        </table>
+        <p>
+          The number of iterations increases as $\delta$ decreases. VI stops
+          when no value changes by more than $\delta$, so a smaller $\delta$ is
+          a stricter stopping rule and VI has to keep refining the values for
+          longer.
+        </p>
+      </section>
+      <section>
+        <h3>(d) Start enclosed by walls</h3>
+        <img src="media/enclosed.png" alt="Enclosed start" style="width: 48%" />
+
+        <h4>(i) Unreachable cells</h4>
+        <p>
+          No, the value at cells the agent cannot reach is not 0. Instead, these
+          cells have values that increase as they get closer to the goal, just
+          as in the earlier grids.
+        </p>
+
+        <h4>(ii) Value of the initial state</h4>
+        <p>
+          Yes, the initial state converges to $-2$. Since every move is blocked
+          by a wall, the agent stays in place with probability 1 and receives a
+          penalty of $0.1$ each step. Using the Bellman backup, we have $$V_k =
+          -0.1 + 0.95\,V_{k-1}$$ with $V_0 = 0$.
         </p>
         <p>
-          To prevent convergence, remove the goal and lava. Every step then adds
-          another $-0.1$, so the values keep decreasing forever and VI runs
-          until the iteration cap.
+          Expanding the recurrence, we get $$V_k = -0.1\,(1 + 0.95 + 0.95^2 +
+          \dots + 0.95^{k-1})$$ Using the geometric series, $$V_k = -0.1 \cdot
+          \frac{1 - 0.95^k}{1 - 0.95} = -2\,(1 - 0.95^k)$$ Thus, as $k \to
+          \infty$, $0.95^k \to 0$. Therefore, $V_k \to -2$.
+        </p>
+      </section>
+
+      <section>
+        <h3>(e) Grid size vs. VI time</h3>
+
+        <h4>(i) Measured time</h4>
+        <table>
+          <tr>
+            <th>Grid</th>
+            <th>States</th>
+            <th>Time (s)</th>
+          </tr>
+          <tr>
+            <td>5x5</td>
+            <td>25</td>
+            <td>0.1007</td>
+          </tr>
+          <tr>
+            <td>10x10</td>
+            <td>100</td>
+            <td>0.4416</td>
+          </tr>
+          <tr>
+            <td>15x15</td>
+            <td>225</td>
+            <td>1.0223</td>
+          </tr>
+          <tr>
+            <td>20x20</td>
+            <td>400</td>
+            <td>1.9119</td>
+          </tr>
+          <tr>
+            <td>25x25</td>
+            <td>625</td>
+            <td>3.1411</td>
+          </tr>
+        </table>
+        <p>
+          The time grows almost linearly with the number of states. As the
+          states goes from 25 to 625 which is 25 times more, it increases the
+          time by about 31 times.
+        </p>
+
+        <h4>(ii) Time complexity of one iteration</h4>
+        <p>
+          One iteration updates every state. For each state, we try every action
+          $a$ and, for each action, add up the contribution of every possible
+          next state $s'$. So one iteration costs $|S| \times |A| \times |S| =
+          O(|S|^2|A|)$.
+        </p>
+
+        <h4>(iii) Comparison</h4>
+        <p>
+          The two answers are not the same. The measured time is close to linear
+          in respect to the $|S|$, while the derivation predicts quadratic
+          growth. This is because, in a gridworld, each state-action pair can
+          only reach at most 4 cells, so the sum over $s'$ has at most 4 terms
+          instead of $|S|$. The work per iteration is then about $O(|S||A|)$.
+        </p>
+      </section>
+
+      <h2>Problem 2: Q-learning with simple rl</h2>
+
+      <section>
+        <h3>(a) Value iteration vs. Q-learning on Gym domains</h3>
+        <p>
+          No, VI could not run on these domains. VI needs the transition model
+          $P(s'|s,a)$ and the rewards for every state and action, and Gym
+          doesn't provide them. It only reveals the next state and reward after
+          the agent takes an action. VI also has to update every state, but the
+          states in these domains can be continuous (real numbers), so there are
+          infinitely many states to update.
+        </p>
+        <p>
+          Q-learning is model-free. It learns from the transitions the agent
+          actually experiences and only updates the states it visits, so it
+          needs no model and does not have to go over all states.
+        </p>
+      </section>
+
+      <section>
+        <h3>(b) Effect of epsilon</h3>
+
+        <div style="display: flex; gap: 1%; flex-wrap: wrap">
+          <figure style="width: 32%; margin: 0">
+            <img
+              src="media/eps_0.01.png"
+              alt="epsilon = 0.01"
+              style="width: 100%"
+            />
+            <figcaption style="text-align: center">
+              $\epsilon = 0.01$
+            </figcaption>
+          </figure>
+          <figure style="width: 32%; margin: 0">
+            <img
+              src="media/eps_0.5.png"
+              alt="epsilon = 0.5"
+              style="width: 100%"
+            />
+            <figcaption style="text-align: center">$\epsilon = 0.5$</figcaption>
+          </figure>
+          <figure style="width: 32%; margin: 0">
+            <img
+              src="media/eps_0.99.png"
+              alt="epsilon = 0.99"
+              style="width: 100%"
+            />
+            <figcaption style="text-align: center">
+              $\epsilon = 0.99$
+            </figcaption>
+          </figure>
+        </div>
+
+        <p>
+          $\epsilon$ is the chance that the agent takes a random action instead
+          of its best-known one. All curves go down because each step has a
+          cost, so the better agent is the one that loses less. $\epsilon = 0.5$
+          has the best results. $\epsilon = 0.01$ is better than random, and
+          $\epsilon = 0.99$ is nearly the same as the random agent.
+        </p>
+
+        <h4>(i) $\epsilon = 1$</h4>
+        <img src="media/eps_1.png" alt="epsilon = 1" style="width: 48%" />
+        <p>
+          The agent always acts randomly, so it never uses what it has learned
+          and performs the same as the random agent.
+        </p>
+
+        <h4>(ii) $\epsilon = 0$</h4>
+        <img src="media/eps_0.png" alt="epsilon = 0" style="width: 48%" />
+        <p>
+          The agent always acts greedily. It performed better than the random
+          agent, but it did worse than $\epsilon = 0.5$.
+        </p>
+      </section>
+      <section>
+        <h3>(c) Effect of alpha</h3>
+
+        <div style="display: flex; gap: 1%; flex-wrap: wrap">
+          <figure style="width: 32%; margin: 0">
+            <img
+              src="media/alpha_0.01.png"
+              alt="alpha = 0.01"
+              style="width: 100%"
+            />
+            <figcaption style="text-align: center">$\alpha = 0.01$</figcaption>
+          </figure>
+          <figure style="width: 32%; margin: 0">
+            <img
+              src="media/alpha_0.5.png"
+              alt="alpha = 0.5"
+              style="width: 100%"
+            />
+            <figcaption style="text-align: center">$\alpha = 0.5$</figcaption>
+          </figure>
+          <figure style="width: 32%; margin: 0">
+            <img
+              src="media/alpha_0.99.png"
+              alt="alpha = 0.99"
+              style="width: 100%"
+            />
+            <figcaption style="text-align: center">$\alpha = 0.99$</figcaption>
+          </figure>
+        </div>
+
+        <p>
+          $\alpha$ is the learning rate. It determines how much each update
+          moves a Q-value toward the newly observed return. All curves go down
+          because each step has a cost, so the better agent is the one that
+          loses less. $\alpha = 0.99$ has the best results, and $\alpha = 0.5$
+          is also better than the random agent. $\alpha = 0.01$ is worse than
+          the random agent, because the Q-values change too slowly for the agent
+          to learn from its experience.
+        </p>
+      </section>
+      <section>
+        <h3>(d) Uniform vs. Softmax</h3>
+
+        <div style="display: flex; gap: 1%; flex-wrap: wrap">
+          <figure style="width: 48%; margin: 0">
+            <img
+              src="media/uniform.png"
+              alt="uniform exploration"
+              style="width: 100%"
+            />
+            <figcaption style="text-align: center">Uniform</figcaption>
+          </figure>
+          <figure style="width: 48%; margin: 0">
+            <img
+              src="media/softmax.png"
+              alt="softmax exploration"
+              style="width: 100%"
+            />
+            <figcaption style="text-align: center">Softmax</figcaption>
+          </figure>
+        </div>
+
+        <p>
+          With uniform exploration, the agent usually takes its best-known
+          action and sometimes picks a random action. With softmax exploration,
+          it picks every action with a probability based on its Q-value, so
+          better-looking actions are chosen more often. All curves go down
+          because each step has a cost.
+        </p>
+        <p>
+          With uniform exploration, the Q-learning curve is slightly better than
+          the random agent. With softmax exploration, the Q-learning curve stays
+          close to the random agent.
+        </p>
+      </section>
+      <section>
+        <h3>(e) Annealing</h3>
+        <p>
+          Annealing means gradually reducing the exploration rate as training
+          goes on. At the start, the agent knows nothing, so a high exploration
+          rate lets it try many actions and find good paths. Later, it will have
+          a lower explorationrate and uses what it has learned instead of
+          wasting steps on random moves. This helps learning because it gets
+          broad exploration early and mostly best actions later.
+        </p>
+        <p>
+          When I toggled it on, the cumulative reward curve looked almost the
+          same as without it. Both are slightly better than the random agent.
+        </p>
+      </section>
+      <section>
+        <h3>(f) Enclosed</h3>
+
+        <img
+          src="media/enclosed_q.png"
+          alt="enclosed start"
+          style="width: 48%"
+        />
+
+        <p>
+          The agent starts in (1,1) with walls on the three surrounding cells,
+          so it can't leave its initial position and never reaches the goal. The
+          Q-learning and random curves overlap and fall in a straight line.
+          Q-learning shows no improvement, because every action leaves the agent
+          in the same cell with the same reward, so there is nothing for it to
+          learn.
         </p>
       </section>
     </main>
